@@ -781,6 +781,432 @@
     /* =========================================
        ۳. برنامه‌ریزی روز: اول باکس شیشه‌ای کارهای ثبت‌شده -> زیر آن ساعت -> فرم مخفی زیر ساعت
        ========================================= */
+    
+    /* =========================================
+       نوار نوتیفیکیشن جمع‌وجور یادآور کارهای باقی‌مانده از روزهای قبل (Carryover)
+       ========================================= */
+    .carryover-strip {
+      display: none;
+      background: linear-gradient(135deg, rgba(143, 29, 44, 0.24), rgba(24, 24, 20, 0.88) 54%, rgba(196, 138, 48, 0.16));
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(244, 166, 178, 0.34);
+      border-right: 3.5px solid #F5A542;
+      border-radius: 18px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      animation: viewEnter 0.25s var(--ease-out);
+    }
+    .carryover-strip.visible { display: block; }
+
+    .carryover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .carryover-summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      user-select: none;
+      flex: 1;
+      min-width: 210px;
+    }
+    .carryover-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #F5A542;
+      box-shadow: 0 0 10px rgba(245, 165, 66, 0.85);
+      flex-shrink: 0;
+      animation: pulseLive 2.2s ease-in-out infinite;
+    }
+    .carryover-title {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #FCE9CC;
+    }
+    .carryover-sub {
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      margin-right: 4px;
+    }
+    .carryover-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .carryover-btn-add-all {
+      border: 1px solid rgba(245, 165, 66, 0.45);
+      background: linear-gradient(135deg, rgba(184, 41, 61, 0.88), rgba(143, 29, 44, 0.92));
+      color: #FFF;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-out), filter 0.15s;
+    }
+    .carryover-btn-add-all:hover { transform: translateY(-1px); filter: brightness(1.1); }
+    .carryover-btn-ghost {
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .carryover-btn-ghost:hover { background: rgba(255, 255, 255, 0.12); color: var(--ink); }
+
+    .carryover-drawer {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(242, 238, 230, 0.11);
+      flex-direction: column;
+      gap: 7px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .carryover-drawer.open { display: flex; }
+
+    .carryover-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 11px;
+      border-radius: 13px;
+      background: rgba(12, 14, 11, 0.56);
+      border: 1px solid rgba(242, 238, 230, 0.09);
+      border-right: 3px solid var(--p1-main);
+    }
+    .carryover-item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+      min-width: 170px;
+    }
+    .carryover-item-title {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .carryover-item-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .carryover-tag-day {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--ink-soft);
+      padding: 1px 7px;
+      border-radius: 99px;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+    .partial-chip {
+      background: rgba(245, 165, 66, 0.22);
+      border: 1px solid rgba(245, 165, 66, 0.48);
+      color: #FCD79B;
+      padding: 1px 8px;
+      border-radius: 99px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+    .carried-chip {
+      background: rgba(147, 199, 236, 0.18);
+      border: 1px solid rgba(147, 199, 236, 0.42);
+      color: #D2EAFA;
+      padding: 1px 8px;
+      border-radius: 99px;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+    .carryover-item-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .carry-mini-add {
+      border: 1px solid rgba(156, 212, 172, 0.45);
+      background: rgba(91, 110, 68, 0.36);
+      color: #E4F7CB;
+      padding: 4px 10px;
+      border-radius: 9px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.14s;
+    }
+    .carry-mini-add:hover { background: var(--moss); transform: translateY(-1px); }
+
+    /* حالت نیمه‌تمام (½) در تب اجرا */
+    .exec-card.partial {
+      border-color: rgba(245, 165, 66, 0.68);
+      box-shadow: 0 0 18px rgba(245, 165, 66, 0.14);
+    }
+    .exec-card.partial .exec-check-visual {
+      background: rgba(245, 165, 66, 0.24);
+      border-color: #F5A542;
+      color: #FCD79B;
+      font-size: 0.85rem;
+    }
+    .exec-partial-btn {
+      border: 1px solid rgba(245, 165, 66, 0.38);
+      background: rgba(12, 14, 11, 0.44);
+      color: #FCD79B;
+      padding: 3px 9px;
+      border-radius: 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.14s;
+    }
+    .exec-partial-btn:hover, .exec-partial-btn.active {
+      background: rgba(245, 165, 66, 0.32);
+      border-color: #F5A542;
+    }
+
+    
+    /* =========================================
+       گزینه مینیمال و مخفی «کارهای ناتمام» (Hover / Click Popover + مودال ادیت و انتقال)
+       ========================================= */
+    .overdue-pill-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink-soft);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-out), border-color 0.2s, background 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+    .overdue-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--ink);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+    .overdue-pill-btn.has-items {
+      border-color: rgba(245, 165, 66, 0.48);
+      background: linear-gradient(135deg, rgba(245, 165, 66, 0.16), rgba(143, 29, 44, 0.18));
+      color: #FCE9CC;
+      box-shadow: 0 4px 16px rgba(245, 165, 66, 0.16);
+    }
+    .overdue-pill-btn.has-items:hover,
+    .overdue-pill-btn.is-open {
+      border-color: rgba(245, 165, 66, 0.82);
+      background: linear-gradient(135deg, rgba(245, 165, 66, 0.26), rgba(143, 29, 44, 0.28));
+      box-shadow: 0 6px 20px rgba(245, 165, 66, 0.28);
+    }
+    .overdue-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .overdue-pill-btn.has-items .overdue-pill-dot {
+      background: #F5A542;
+      box-shadow: 0 0 8px rgba(245, 165, 66, 0.9);
+      animation: pulseLive 2.2s ease-in-out infinite;
+    }
+    .overdue-count-badge {
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(245, 165, 66, 0.26);
+      border: 1px solid rgba(245, 165, 66, 0.55);
+      color: #FFF0D4;
+      font-size: 0.69rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      direction: ltr;
+    }
+
+    /* پنل شناور مخفی کارهای ناتمام (روی Hover یا Click باز می‌شود) */
+    .overdue-popover {
+      position: fixed;
+      z-index: 205;
+      width: 400px;
+      max-width: calc(100vw - 24px);
+      max-height: min(460px, calc(100vh - 90px));
+      display: flex;
+      flex-direction: column;
+      background: rgba(17, 20, 16, 0.96);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(245, 165, 66, 0.36);
+      border-radius: 20px;
+      padding: 14px 15px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.68), 0 0 24px rgba(245, 165, 66, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      opacity: 0;
+      transform: translate3d(0, -6px, 0) scale(0.97);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.2s var(--ease-out);
+    }
+    .overdue-popover.open {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+    }
+    .overdue-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(242, 238, 230, 0.10);
+      flex-wrap: wrap;
+    }
+    .overdue-pop-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-display);
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #FCE9CC;
+    }
+    .overdue-pop-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      padding-left: 2px;
+    }
+    .overdue-item-card {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(242, 238, 230, 0.09);
+      border-right: 3px solid var(--p1-main);
+      border-radius: 14px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: background 0.16s, border-color 0.16s;
+    }
+    .overdue-item-card:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(242, 238, 230, 0.18);
+    }
+    .overdue-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .overdue-item-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 6px;
+      border-top: 1px dashed rgba(242, 238, 230, 0.09);
+    }
+    .overdue-edit-btn {
+      border: 1px solid rgba(245, 165, 66, 0.44);
+      background: rgba(245, 165, 66, 0.15);
+      color: #FCE3BA;
+      padding: 4px 10px;
+      border-radius: 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.14s;
+    }
+    .overdue-edit-btn:hover {
+      background: rgba(245, 165, 66, 0.30);
+      transform: translateY(-1px);
+    }
+
+    /* مودال انتقال و ادیت خودکار کار ناتمام به هر روز دلخواه */
+    .ro-quick-days {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+    .ro-day-chip {
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.045);
+      color: var(--ink-soft);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s, border-color 0.16s, color 0.16s;
+    }
+    .ro-day-chip:hover {
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--ink);
+    }
+    .ro-day-chip.active {
+      background: linear-gradient(135deg, var(--moss), #425230);
+      border-color: rgba(154, 180, 120, 0.55);
+      color: #FFF;
+    }
+    .ro-date-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: rgba(10, 12, 9, 0.56);
+      border: 1px solid var(--border-glass);
+      border-radius: 13px;
+      padding: 8px 11px;
+      margin-bottom: 10px;
+    }
+    .ro-date-input {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      direction: ltr;
+      outline: none;
+      color-scheme: dark;
+    }
+    .ro-date-jalali {
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #DDF0C6;
+    }
+
     .daily-flow {
       display: flex;
       flex-direction: column;
@@ -1394,6 +1820,105 @@
 
   <!-- پنل کوچک شناور (HUD) هشدار نئونی قرمز هنگام رسیدن کار به 85% زمان -->
   <div id="neonAlertHud" class="neon-alert-hud" role="alert" aria-live="polite"></div>
+  <!-- پنل شناور مخفی کارهای ناتمام (روی Hover یا Click روی گزینه «کارهای ناتمام» باز می‌شود) -->
+  <div id="overduePopover" class="overdue-popover" role="dialog" aria-label="کارهای ناتمام از روزهای قبل"
+       onmouseenter="cancelOverduePopoverClose()"
+       onmouseleave="if(!isTouchDevice() && !overduePinnedOpen) scheduleOverduePopoverClose()"></div>
+
+  <!-- مودال ادیت و انتقال خودکار کار ناتمام به امروز یا هر روز دلخواه -->
+  <div id="rolloverModal" class="modal-backdrop" onclick="if(event.target===this) closeRolloverModal()">
+    <div class="modal-sheet" style="max-width:540px;">
+      <div class="card-head" style="margin-bottom:10px;">
+        <div>
+          <h2 style="font-size:1.05rem;">انتقال و ویرایش کار ناتمام</h2>
+          <div id="roSourceInfo" class="sub-hint"></div>
+        </div>
+        <button type="button" class="del-btn" onclick="closeRolloverModal()">✕</button>
+      </div>
+
+      <!-- انتخاب سریع روز مقصد + تاریخ دلخواه با نمایش زنده شمسی -->
+      <div style="margin-bottom:4px; font-size:0.75rem; color:var(--ink-soft); font-weight:600;">انتخاب روز مقصد:</div>
+      <div class="ro-quick-days">
+        <button type="button" class="ro-day-chip" id="roChipToday" onclick="setRolloverQuickDay(0)">امروز</button>
+        <button type="button" class="ro-day-chip" id="roChipTomorrow" onclick="setRolloverQuickDay(1)">فردا</button>
+        <button type="button" class="ro-day-chip" id="roChipPlus2" onclick="setRolloverQuickDay(2)">پس‌فردا</button>
+        <button type="button" class="ro-day-chip" id="roChipPlus7" onclick="setRolloverQuickDay(7)">هفته بعد</button>
+      </div>
+      <div class="ro-date-row">
+        <span id="roTargetJalaliLabel" class="ro-date-jalali"></span>
+        <input type="date" id="roDateInput" class="ro-date-input" onchange="onRolloverDateInputChange(this.value)" />
+      </div>
+
+      <!-- عنوان و جزئیات کار (پر شده خودکار از کار ناتمام) -->
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:10px;">
+        <input type="text" id="roTitleInput" class="glass-input" placeholder="عنوان کار..." />
+        <textarea id="roDescInput" class="glass-area" rows="2" placeholder="توضیحات یا جزئیات..."></textarea>
+      </div>
+
+      <!-- ساعت شروع و پایان (پر شده خودکار و قابل تغییر) -->
+      <div class="time-builder-grid" style="margin-top:0;">
+        <div class="time-picker-box">
+          <div class="time-picker-label">
+            <span>شروع (Start)</span>
+            <span class="ltr-num">Target Day</span>
+          </div>
+          <div class="time-picker-row">
+            <select id="roStartHour" class="t-select" onchange="onRoTimeChange('start')"></select>
+            <span>:</span>
+            <select id="roStartMin" class="t-select" onchange="onRoTimeChange('start')"></select>
+            <div class="ampm-mini">
+              <button type="button" id="roStartAM" onclick="setRoPeriod('start','AM')">AM</button>
+              <button type="button" id="roStartPM" onclick="setRoPeriod('start','PM')">PM</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="time-picker-box">
+          <div class="time-picker-label">
+            <span>پایان (End)</span>
+            <span class="ltr-num" id="roEndDayTag">Same Day</span>
+          </div>
+          <div class="time-picker-row">
+            <select id="roEndHour" class="t-select" onchange="onRoTimeChange('end')"></select>
+            <span>:</span>
+            <select id="roEndMin" class="t-select" onchange="onRoTimeChange('end')"></select>
+            <div class="ampm-mini">
+              <button type="button" id="roEndAM" onclick="setRoPeriod('end','AM')">AM</button>
+              <button type="button" id="roEndPM" onclick="setRoPeriod('end','PM')">PM</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-toggle-row" style="margin-top:6px;">
+        <label class="alert-toggle-label">
+          <input type="checkbox" id="roAlert85" checked />
+          <span class="neon-dot-red" style="width:6px; height:6px;"></span>
+          <span>یادآور هوشمند پایان زمان (85%)</span>
+        </label>
+        <span id="roDurationBadge" class="duration-live-pill">1h 30m</span>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div class="priority-picker" title="انتخاب اولویت">
+            <button type="button" class="p-dot" data-rop="1" style="background:var(--p1-main)" onclick="setRoPriority(1)"></button>
+            <button type="button" class="p-dot" data-rop="2" style="background:var(--p2-main)" onclick="setRoPriority(2)"></button>
+            <button type="button" class="p-dot" data-rop="3" style="background:var(--p3-main)" onclick="setRoPriority(3)"></button>
+            <button type="button" class="p-dot" data-rop="4" style="background:var(--p4-main)" onclick="setRoPriority(4)"></button>
+          </div>
+          <div class="quick-dur-strip">
+            <button type="button" class="dur-chip" onclick="applyRoDuration(30)">+30m</button>
+            <button type="button" class="dur-chip" onclick="applyRoDuration(60)">+1h</button>
+            <button type="button" class="dur-chip" onclick="applyRoDuration(120)">+2h</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-crimson" style="padding:8px 16px; font-weight:700;" onclick="confirmRolloverMove()">✓ انتقال و ثبت کار</button>
+      </div>
+    </div>
+  </div>
+
 
 
   <!-- مودال Cloud Auto-Sync و Backup (لپ‌تاپ ↔ گوشی) -->
@@ -1684,6 +2209,14 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
               <span id="dailyTaskCountPill" class="pts-chip" style="display:none;">0</span>
             </div>
             <div class="daily-tasks-actions">
+              <button type="button" id="dailyOverdueBtn" class="overdue-pill-btn"
+                      onclick="toggleOverduePopover(this)"
+                      onmouseenter="if(!isTouchDevice()) openOverduePopover(this, false)"
+                      onmouseleave="if(!isTouchDevice() && !overduePinnedOpen) scheduleOverduePopoverClose()">
+                <span class="overdue-pill-dot"></span>
+                <span>کارهای ناتمام</span>
+                <span id="dailyOverdueCount" class="overdue-count-badge" style="display:none;">0</span>
+              </button>
               <button type="button" id="toggleComposerBtn" class="btn-add-task-pill" onclick="toggleTaskComposer()">+ تنظیم کار جدید</button>
               <button type="button" class="btn btn-moss" style="border-radius:999px; padding:7px 14px;" onclick="navigateTo({ tab: 'execute', dayKey: toKey(currentDay) })">اجرا و تیک زدن ←</button>
             </div>
@@ -1834,7 +2367,7 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
       </div>
     </section>
 
-    <!-- ۴. تب جداگانه: اجرا و تیک زدن -->
+    <!-- ۴. تب جداگانه: اجرا و تیک زدن (مینیمال و متمرکز فقط روی چک‌لیست کارهای امروز) -->
     <section id="tab-execute" class="view-section">
       <div class="date-bar">
         <div class="date-controls">
@@ -1850,12 +2383,20 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
         </div>
       </div>
 
-      <div id="execScoreBanner" class="exec-score-banner"></div>
-
       <div class="glass-card">
         <div class="card-head">
-          <h2>چک‌لیست اجرای کارهای ثبت‌شده</h2>
-          <span class="sub-hint">روی هر کارت کلیک کن تا تیک بخورد و XP واقعی محاسبه شود</span>
+          <div>
+            <h2>چک‌لیست اجرای کارهای ثبت‌شده</h2>
+            <span class="sub-hint">روی هر کار کلیک کن تا تیک بخورد</span>
+          </div>
+          <button type="button" id="execOverdueBtn" class="overdue-pill-btn"
+                  onclick="toggleOverduePopover(this)"
+                  onmouseenter="if(!isTouchDevice()) openOverduePopover(this, false)"
+                  onmouseleave="if(!isTouchDevice() && !overduePinnedOpen) scheduleOverduePopoverClose()">
+            <span class="overdue-pill-dot"></span>
+            <span>کارهای ناتمام</span>
+            <span id="execOverdueCount" class="overdue-count-badge" style="display:none;">0</span>
+          </button>
         </div>
         <div id="execTasksList" class="exec-list"></div>
       </div>
@@ -2193,11 +2734,15 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
                 startMin: t.startMin !== undefined ? t.startMin : toMinutes(t.start),
                 endMin: t.endMin !== undefined ? t.endMin : toMinutes(t.end),
                 done: Boolean(t.done),
+                partial: Boolean(t.partial) && !Boolean(t.done),
                 splitMeta: t.splitMeta || null,
                 recurLabel: t.recurLabel || null,
                 recurId: t.recurId || null,
                 alert85: t.alert85 !== false,
-                alertDismissedAt: Number(t.alertDismissedAt) || 0
+                alertDismissedAt: Number(t.alertDismissedAt) || 0,
+                carriedFromKey: t.carriedFromKey || null,
+                carriedFromId: t.carriedFromId || null,
+                rolloverHandled: Boolean(t.rolloverHandled)
               }));
             if (valid.length) cleanDays[k] = valid;
           });
@@ -2443,6 +2988,7 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
 
     function navigateTo(partial, skipPush = false) {
       hideCalendarPopover(true);
+      closeOverduePopover();
       const prevTab = activeTab;
       if (partial.tab) activeTab = partial.tab;
       if (partial.dayKey) {
@@ -2791,6 +3337,23 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
                 <span class="ltr-num sub-hint">${formatTimeEN(nextUpcoming.task.startMin)}</span>
               </div>
               <div class="sub-hint" style="margin-top:3px;">شروع تا ${formatDurationShort(nextUpcoming.minsUntil)} دیگر</div>
+            </div>
+          `;
+        }
+
+        const todayLeftovers = getUnfinishedTasksBefore(todayDate);
+        if (todayLeftovers.length) {
+          html += `
+            <div class="notif-item-card" style="border-color:rgba(245,165,66,0.45); background:rgba(245,165,66,0.08);">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+                <strong style="font-size:0.83rem; color:#FCE9CC;">کارهای ناتمام از روزهای قبل</strong>
+                <span class="partial-chip">${todayLeftovers.length} کار</span>
+              </div>
+              <div class="sub-hint" style="margin-bottom:7px;">${todayLeftovers.slice(0, 2).map(x => escapeHtml(x.task.title)).join(' • ')}${todayLeftovers.length > 2 ? ' ...' : ''}</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="carryover-btn-add-all" style="font-size:0.71rem; padding:4px 9px;" onclick="carryOverAllTasks(todayDate); toggleNotifPanel(false);">+ انتقال همه به امروز</button>
+                <button class="carryover-btn-ghost" style="font-size:0.71rem; padding:4px 9px;" onclick="toggleNotifPanel(false); navigateTo({ tab: 'daily', dayKey: toKey(todayDate) }); const b = document.getElementById('dailyOverdueBtn'); if (b) openOverduePopover(b, true);">مشاهده</button>
+              </div>
             </div>
           `;
         }
@@ -3223,6 +3786,7 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
       }
       updateComposerVisibilityUI();
       syncDraftUI();
+      updateOverdueButtonsUI();
       renderClock();
 
       const clockCard = document.getElementById('dailyClockCard');
@@ -3260,10 +3824,14 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
     function populateTimeSelectsOnce() {
       const hOpts = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
       const mOpts = Array.from({ length: 12 }, (_, i) => `<option value="${i * 5}">${String(i * 5).padStart(2, '0')}</option>`).join('');
-      document.getElementById('draftStartHour').innerHTML = hOpts;
-      document.getElementById('draftEndHour').innerHTML = hOpts;
-      document.getElementById('draftStartMin').innerHTML = mOpts;
-      document.getElementById('draftEndMin').innerHTML = mOpts;
+      ['draftStartHour', 'draftEndHour', 'roStartHour', 'roEndHour'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = hOpts;
+      });
+      ['draftStartMin', 'draftEndMin', 'roStartMin', 'roEndMin'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = mOpts;
+      });
     }
 
     function toggleRecurHorizon() {
@@ -3424,6 +3992,10 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
           startMin: payload.startMin,
           endMin: payload.endTotal,
           done: false,
+          partial: false,
+          rolloverHandled: false,
+          carriedFromKey: payload.carriedFromKey || null,
+          carriedFromId: payload.carriedFromId || null,
           splitMeta: null,
           recurLabel: payload.recurLabel || null,
           recurId: payload.recurId || null,
@@ -3447,6 +4019,10 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
           startMin: payload.startMin,
           endMin: 1440,
           done: false,
+          partial: false,
+          rolloverHandled: false,
+          carriedFromKey: payload.carriedFromKey || null,
+          carriedFromId: payload.carriedFromId || null,
           splitMeta: { groupId, part: 1, percent: split.pct1, otherPercent: split.pct2, partnerKey: k2 },
           recurLabel: payload.recurLabel || null,
           recurId: payload.recurId || null,
@@ -3461,6 +4037,10 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
           startMin: 0,
           endMin: split.nextDayEndMin,
           done: false,
+          partial: false,
+          rolloverHandled: false,
+          carriedFromKey: payload.carriedFromKey || null,
+          carriedFromId: payload.carriedFromId || null,
           splitMeta: { groupId, part: 2, percent: split.pct2, otherPercent: split.pct1, partnerKey: k1 },
           recurLabel: payload.recurLabel || null,
           recurId: payload.recurId || null,
@@ -3599,6 +4179,463 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
       renderClock();
     }
 
+
+    /* =========================================
+       موتور کارهای ناتمام و عقب‌افتاده (گزینه مخفی + انتقال و ادیت خودکار برای هر روز دلخواه)
+       ========================================= */
+    let overduePopoverOpen = false;
+    let overduePinnedOpen = false;
+    let overdueAnchorEl = null;
+    let overdueCloseTimer = null;
+
+    let roState = {
+      sourceKey: null,
+      taskId: null,
+      targetKey: null,
+      priority: 2,
+      startMin: 9 * 60,
+      endTotal: 10 * 60 + 30
+    };
+
+    function getRelativePastDayLabel(sourceKey, targetDate) {
+      const sDate = fromKey(sourceKey);
+      const tDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+      const diffDays = Math.round((tDate - sDate) / 86400000);
+      if (diffDays === 1) return 'دیروز';
+      if (diffDays === 2) return '۲ روز پیش';
+      if (diffDays > 2 && diffDays <= 7) return `${diffDays} روز پیش`;
+      return formatJalaliShort(sDate);
+    }
+
+    function getUnfinishedTasksBefore(targetDate) {
+      const targetKey = toKey(targetDate);
+      const targetTasks = getDayTasks(targetKey);
+      const alreadyCarriedIds = new Set(targetTasks.map(t => t.carriedFromId).filter(Boolean));
+      const todayStamp = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate()).getTime();
+      const items = [];
+
+      // بررسی تا ۳۰ روز قبل از روز انتخاب‌شده تا هیچ کار عقب‌افتاده‌ای فراموش نشود
+      for (let offset = 1; offset <= 30; offset++) {
+        const d = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate() - offset);
+        if (d.getTime() > todayStamp) continue;
+        const k = toKey(d);
+        const dayTasks = getDayTasks(k);
+        dayTasks.forEach(t => {
+          if (t.done) return;
+          if (t.rolloverHandled) return;
+          if (alreadyCarriedIds.has(t.id)) return;
+          if (t.splitMeta && t.splitMeta.part === 2) return;
+          items.push({
+            sourceKey: k,
+            daysAgo: offset,
+            dayLabel: getRelativePastDayLabel(k, targetDate),
+            task: t
+          });
+        });
+      }
+      return items;
+    }
+
+    function updateOverdueButtonsUI() {
+      const leftovers = getUnfinishedTasksBefore(currentDay);
+      const count = leftovers.length;
+      [
+        { btnId: 'dailyOverdueBtn', badgeId: 'dailyOverdueCount' },
+        { btnId: 'execOverdueBtn', badgeId: 'execOverdueCount' }
+      ].forEach(({ btnId, badgeId }) => {
+        const btn = document.getElementById(btnId);
+        const badge = document.getElementById(badgeId);
+        if (btn) {
+          btn.classList.toggle('has-items', count > 0);
+          btn.classList.toggle('is-open', overduePopoverOpen && overdueAnchorEl === btn);
+        }
+        if (badge) {
+          badge.textContent = String(count);
+          badge.style.display = count > 0 ? 'inline-flex' : 'none';
+        }
+      });
+      if (overduePopoverOpen && overdueAnchorEl) {
+        renderOverduePopoverContent();
+        positionOverduePopover(overdueAnchorEl);
+      }
+    }
+
+    function positionOverduePopover(anchorEl) {
+      const pop = document.getElementById('overduePopover');
+      if (!pop || !anchorEl) return;
+      const rect = anchorEl.getBoundingClientRect();
+      const popW = pop.offsetWidth || 400;
+      const popH = Math.min(460, pop.offsetHeight || 260);
+      let left = rect.left + (rect.width / 2) - (popW / 2);
+      left = Math.max(12, Math.min(window.innerWidth - popW - 12, left));
+      let top = rect.bottom + 8;
+      if (top + popH > window.innerHeight - 12 && rect.top - popH - 8 > 12) {
+        top = rect.top - popH - 8;
+      }
+      pop.style.left = `${left}px`;
+      pop.style.top = `${Math.max(12, top)}px`;
+    }
+
+    function renderOverduePopoverContent() {
+      const pop = document.getElementById('overduePopover');
+      if (!pop) return;
+      const leftovers = getUnfinishedTasksBefore(currentDay);
+      const isViewingToday = toKey(currentDay) === toKey(todayDate);
+      const targetShortLabel = isViewingToday ? 'امروز' : formatJalaliShort(currentDay);
+
+      if (!leftovers.length) {
+        pop.innerHTML = `
+          <div class="overdue-pop-head" style="margin-bottom:4px;">
+            <span class="overdue-pop-title"><span class="overdue-pill-dot"></span> کارهای ناتمام</span>
+            <button type="button" class="del-btn" onclick="closeOverduePopover()">✕</button>
+          </div>
+          <div class="sub-hint" style="text-align:center; padding:14px 8px;">
+            عالیه! هیچ کار عقب‌افتاده یا نصفه‌مانده‌ای از روزهای قبل وجود ندارد.
+          </div>
+        `;
+        return;
+      }
+
+      pop.innerHTML = `
+        <div class="overdue-pop-head">
+          <span class="overdue-pop-title">
+            <span class="overdue-pill-dot" style="background:#F5A542; box-shadow:0 0 8px #F5A542;"></span>
+            <span>کارهای ناتمام (${leftovers.length})</span>
+          </span>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <button type="button" class="carryover-btn-add-all" style="font-size:0.71rem; padding:4px 9px;" onclick="carryOverAllTasks()">+ همه به ${targetShortLabel}</button>
+            <button type="button" class="del-btn" onclick="closeOverduePopover()" title="بستن">✕</button>
+          </div>
+        </div>
+        <div class="overdue-pop-list">
+          ${leftovers.map(({ sourceKey, dayLabel, task }) => `
+            <div class="overdue-item-card" style="border-right-color:${PRIORITY_STYLE[task.priority].main}">
+              <div class="overdue-item-top">
+                <div style="flex:1;">
+                  <div class="carryover-item-title">
+                    <span>${escapeHtml(task.title)}</span>
+                    <span class="carryover-tag-day">${dayLabel}</span>
+                    ${task.partial ? `<span class="partial-chip">½ نصفه</span>` : ''}
+                  </div>
+                  ${task.desc ? `<div class="sub-hint" style="margin-top:2px;">${escapeHtml(task.desc.slice(0, 70))}${task.desc.length > 70 ? '…' : ''}</div>` : ''}
+                </div>
+                <span class="ltr-num sub-hint" style="white-space:nowrap;">${formatTimeEN(task.startMin)} - ${formatTimeEN(task.endMin)}</span>
+              </div>
+              <div class="overdue-item-actions">
+                <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                  <button type="button" class="carry-mini-add" onclick="carryOverSingleTask('${sourceKey}', '${task.id}')">+ به ${targetShortLabel}</button>
+                  <button type="button" class="overdue-edit-btn" onclick="openRolloverModal('${sourceKey}', '${task.id}')">انتقال / ویرایش ✎</button>
+                </div>
+                <div style="display:flex; align-items:center; gap:4px;">
+                  <button type="button" class="del-btn" onclick="markPastTaskDoneFromRollover('${sourceKey}', '${task.id}')" title="انجام شده (تیک زدن در روز قبل)">✓</button>
+                  <button type="button" class="del-btn" onclick="dismissSingleRolloverTask('${sourceKey}', '${task.id}')" title="حذف از کارهای ناتمام">✕</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function openOverduePopover(anchorEl, pin = false) {
+      cancelOverduePopoverClose();
+      overdueAnchorEl = anchorEl;
+      overduePopoverOpen = true;
+      if (pin) overduePinnedOpen = true;
+      renderOverduePopoverContent();
+      const pop = document.getElementById('overduePopover');
+      if (pop) {
+        pop.classList.add('open');
+        requestAnimationFrame(() => positionOverduePopover(anchorEl));
+      }
+      updateOverdueButtonsUI();
+    }
+
+    function toggleOverduePopover(anchorEl) {
+      if (overduePopoverOpen && overduePinnedOpen && overdueAnchorEl === anchorEl) {
+        closeOverduePopover();
+      } else {
+        openOverduePopover(anchorEl, true);
+      }
+    }
+
+    function cancelOverduePopoverClose() {
+      clearTimeout(overdueCloseTimer);
+    }
+
+    function scheduleOverduePopoverClose() {
+      clearTimeout(overdueCloseTimer);
+      overdueCloseTimer = setTimeout(() => {
+        if (!overduePinnedOpen) closeOverduePopover();
+      }, 190);
+    }
+
+    function closeOverduePopover() {
+      clearTimeout(overdueCloseTimer);
+      overduePopoverOpen = false;
+      overduePinnedOpen = false;
+      const pop = document.getElementById('overduePopover');
+      if (pop) pop.classList.remove('open');
+      ['dailyOverdueBtn', 'execOverdueBtn'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.classList.remove('is-open');
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (overduePopoverOpen && !e.target.closest('#overduePopover') && !e.target.closest('.overdue-pill-btn')) {
+        closeOverduePopover();
+      }
+    });
+
+    /* --- مودال ادیت خودکار و انتقال کار ناتمام به هر روز دلخواه --- */
+    function openRolloverModal(sourceKey, taskId) {
+      const srcTask = getDayTasks(sourceKey).find(t => t.id === taskId);
+      if (!srcTask) return;
+      closeOverduePopover();
+
+      const defaultTargetKey = toKey(currentDay);
+      const dur = Math.max(30, srcTask.endMin - srcTask.startMin);
+      roState = {
+        sourceKey,
+        taskId,
+        targetKey: defaultTargetKey,
+        priority: srcTask.priority || 2,
+        startMin: srcTask.startMin,
+        endTotal: srcTask.startMin + dur
+      };
+
+      const srcDate = fromKey(sourceKey);
+      document.getElementById('roSourceInfo').textContent = `از برنامه ${formatJalaliFull(srcDate)}${srcTask.partial ? ' (نصفه مانده)' : ''}`;
+      document.getElementById('roTitleInput').value = srcTask.title;
+      document.getElementById('roDescInput').value = srcTask.desc || '';
+      document.getElementById('roAlert85').checked = srcTask.alert85 !== false;
+
+      syncRolloverModalUI();
+      document.getElementById('rolloverModal').classList.add('open');
+    }
+
+    function closeRolloverModal() {
+      document.getElementById('rolloverModal').classList.remove('open');
+    }
+
+    function setRolloverQuickDay(offsetFromToday) {
+      const d = new Date(todayDate);
+      d.setDate(d.getDate() + offsetFromToday);
+      roState.targetKey = toKey(d);
+      syncRolloverModalUI();
+    }
+
+    function onRolloverDateInputChange(val) {
+      if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return;
+      roState.targetKey = val;
+      syncRolloverModalUI();
+    }
+
+    function setRoPriority(p) {
+      roState.priority = p;
+      syncRolloverModalUI();
+    }
+
+    function setRoPeriod(which, period) {
+      if (which === 'start') {
+        const prevDur = Math.max(30, roState.endTotal - roState.startMin);
+        const h = document.getElementById('roStartHour').value;
+        const m = document.getElementById('roStartMin').value;
+        roState.startMin = partsToMins(h, m, period);
+        roState.endTotal = Math.min(roState.startMin + 23 * 60, roState.startMin + prevDur);
+      } else {
+        const h = document.getElementById('roEndHour').value;
+        const m = document.getElementById('roEndMin').value;
+        const rawEnd = partsToMins(h, m, period);
+        roState.endTotal = rawEnd <= roState.startMin ? rawEnd + 1440 : rawEnd;
+      }
+      syncRolloverModalUI();
+    }
+
+    function onRoTimeChange(which) {
+      if (which === 'start') {
+        const prevDur = Math.max(30, roState.endTotal - roState.startMin);
+        const h = document.getElementById('roStartHour').value;
+        const m = document.getElementById('roStartMin').value;
+        const p = document.getElementById('roStartAM').classList.contains('active') ? 'AM' : 'PM';
+        roState.startMin = partsToMins(h, m, p);
+        if (roState.endTotal <= roState.startMin || (roState.endTotal - roState.startMin) > 20 * 60) {
+          roState.endTotal = roState.startMin + Math.min(prevDur, 12 * 60);
+        }
+      } else {
+        const h = document.getElementById('roEndHour').value;
+        const m = document.getElementById('roEndMin').value;
+        const p = document.getElementById('roEndAM').classList.contains('active') ? 'AM' : 'PM';
+        const rawEnd = partsToMins(h, m, p);
+        roState.endTotal = rawEnd <= roState.startMin ? rawEnd + 1440 : rawEnd;
+      }
+      syncRolloverModalUI();
+    }
+
+    function applyRoDuration(mins) {
+      roState.endTotal = roState.startMin + mins;
+      syncRolloverModalUI();
+    }
+
+    function syncRolloverModalUI() {
+      const targetD = fromKey(roState.targetKey);
+      document.getElementById('roDateInput').value = roState.targetKey;
+      document.getElementById('roTargetJalaliLabel').textContent = `${formatJalaliFull(targetD)} (${formatGregShort(targetD)})`;
+
+      const offsets = [
+        { id: 'roChipToday', off: 0 },
+        { id: 'roChipTomorrow', off: 1 },
+        { id: 'roChipPlus2', off: 2 },
+        { id: 'roChipPlus7', off: 7 }
+      ];
+      offsets.forEach(({ id, off }) => {
+        const d = new Date(todayDate); d.setDate(d.getDate() + off);
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', toKey(d) === roState.targetKey);
+      });
+
+      const sp = minsToParts(roState.startMin);
+      const ep = minsToParts(roState.endTotal);
+      document.getElementById('roStartHour').value = String(sp.hour12);
+      document.getElementById('roStartMin').value = String(Math.floor(sp.min / 5) * 5);
+      document.getElementById('roStartAM').classList.toggle('active', sp.period === 'AM');
+      document.getElementById('roStartPM').classList.toggle('active', sp.period === 'PM');
+
+      document.getElementById('roEndHour').value = String(ep.hour12);
+      document.getElementById('roEndMin').value = String(Math.floor(ep.min / 5) * 5);
+      document.getElementById('roEndAM').classList.toggle('active', ep.period === 'AM');
+      document.getElementById('roEndPM').classList.toggle('active', ep.period === 'PM');
+
+      const isOvernight = roState.endTotal > 1440;
+      const endTag = document.getElementById('roEndDayTag');
+      if (endTag) {
+        endTag.textContent = isOvernight ? '+1 Day' : 'Same Day';
+        endTag.style.color = isOvernight ? '#EE95A3' : 'var(--muted)';
+      }
+      const durBadge = document.getElementById('roDurationBadge');
+      if (durBadge) durBadge.textContent = formatDurationShort(Math.max(0, roState.endTotal - roState.startMin));
+
+      document.querySelectorAll('[data-rop]').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.getAttribute('data-rop')) === roState.priority);
+      });
+    }
+
+    function confirmRolloverMove() {
+      const title = document.getElementById('roTitleInput').value.trim();
+      const desc = document.getElementById('roDescInput').value.trim();
+      const alert85 = document.getElementById('roAlert85').checked;
+      if (!title) { showToast('عنوان کار نمی‌تواند خالی باشد.'); document.getElementById('roTitleInput').focus(); return; }
+      if (roState.endTotal <= roState.startMin) { showToast('مدت کار باید بیشتر از صفر باشد.'); return; }
+
+      const srcTask = getDayTasks(roState.sourceKey).find(t => t.id === roState.taskId);
+      const targetDate = fromKey(roState.targetKey);
+
+      pushUndoSnapshot();
+      addTaskInstanceToDay(targetDate, {
+        title,
+        desc,
+        priority: roState.priority,
+        startMin: roState.startMin,
+        endTotal: roState.endTotal,
+        alert85,
+        carriedFromKey: roState.sourceKey,
+        carriedFromId: roState.taskId
+      });
+      if (srcTask) srcTask.rolloverHandled = true;
+
+      saveData();
+      closeRolloverModal();
+      if (toKey(currentDay) === roState.targetKey) {
+        autoPickClockHalfForDay(roState.targetKey);
+      }
+      renderCurrentTab();
+      evaluateSmartTimeAlerts(new Date(), true);
+      showToast(`«${title}» به برنامه ${formatJalaliShort(targetDate)} منتقل و ثبت شد ✓`);
+    }
+
+    function carryOverSingleTask(sourceKey, taskId, targetDateOverride = null) {
+      const targetD = targetDateOverride || currentDay;
+      const targetKey = toKey(targetD);
+      const srcTasks = getDayTasks(sourceKey);
+      const srcTask = srcTasks.find(t => t.id === taskId);
+      if (!srcTask) return;
+
+      pushUndoSnapshot();
+      const dur = Math.max(30, srcTask.endMin - srcTask.startMin);
+      addTaskInstanceToDay(targetD, {
+        title: srcTask.title,
+        desc: srcTask.desc || '',
+        priority: srcTask.priority,
+        startMin: srcTask.startMin,
+        endTotal: srcTask.startMin + dur,
+        alert85: srcTask.alert85 !== false,
+        carriedFromKey: sourceKey,
+        carriedFromId: srcTask.id
+      });
+      srcTask.rolloverHandled = true;
+
+      saveData();
+      autoPickClockHalfForDay(targetKey);
+      renderCurrentTab();
+      evaluateSmartTimeAlerts(new Date(), true);
+      showToast(`«${srcTask.title}» به برنامه ${formatJalaliShort(targetD)} منتقل شد ✓`);
+    }
+
+    function carryOverAllTasks(targetDateOverride = null) {
+      const targetD = targetDateOverride || currentDay;
+      const targetKey = toKey(targetD);
+      const leftovers = getUnfinishedTasksBefore(targetD);
+      if (!leftovers.length) return;
+
+      pushUndoSnapshot();
+      leftovers.forEach(({ sourceKey, task }) => {
+        const dur = Math.max(30, task.endMin - task.startMin);
+        addTaskInstanceToDay(targetD, {
+          title: task.title,
+          desc: task.desc || '',
+          priority: task.priority,
+          startMin: task.startMin,
+          endTotal: task.startMin + dur,
+          alert85: task.alert85 !== false,
+          carriedFromKey: sourceKey,
+          carriedFromId: task.id
+        });
+        task.rolloverHandled = true;
+      });
+
+      closeOverduePopover();
+      saveData();
+      autoPickClockHalfForDay(targetKey);
+      renderCurrentTab();
+      evaluateSmartTimeAlerts(new Date(), true);
+      showToast(`${leftovers.length} کار ناتمام به برنامه ${formatJalaliShort(targetD)} اضافه شد ✓`);
+    }
+
+    function markPastTaskDoneFromRollover(sourceKey, taskId) {
+      const srcTask = getDayTasks(sourceKey).find(t => t.id === taskId);
+      if (!srcTask) return;
+      pushUndoSnapshot();
+      srcTask.done = true;
+      srcTask.partial = false;
+      srcTask.rolloverHandled = true;
+      saveData();
+      renderCurrentTab();
+      evaluateSmartTimeAlerts(new Date(), true);
+      showToast(`«${srcTask.title}» در روز قبل تیک خورد ✓`);
+    }
+
+    function dismissSingleRolloverTask(sourceKey, taskId) {
+      const srcTask = getDayTasks(sourceKey).find(t => t.id === taskId);
+      if (!srcTask) return;
+      pushUndoSnapshot();
+      srcTask.rolloverHandled = true;
+      saveData();
+      renderCurrentTab();
+      evaluateSmartTimeAlerts(new Date(), true);
+      showToast('از لیست کارهای ناتمام حذف شد (Undo برای بازگشت)');
+    }
+
     function renderDaily() {
       const k = toKey(currentDay);
       document.getElementById('dailyDateLabel').innerHTML = `${formatJalaliFull(currentDay)} <span class="ltr-num" style="font-size:0.78rem; color:var(--muted);">(${formatGregShort(currentDay)})</span>`;
@@ -3611,6 +4648,7 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
       document.getElementById('btnPM').classList.toggle('active', clockPeriod === 'pm');
       updateComposerVisibilityUI();
       syncDraftUI();
+      updateOverdueButtonsUI();
 
       const tasks = getDayTasks(k);
       const countPill = document.getElementById('dailyTaskCountPill');
@@ -3643,6 +4681,8 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
                 <div class="scheduled-card-meta">
                   <span class="ltr-num" style="font-weight:700; color:var(--ink);">◷ ${formatTimeEN(t.startMin)} - ${formatTimeEN(t.endMin)}</span>
                   <span class="pts-chip">${xp} XP</span>
+                  ${t.partial && !t.done ? `<span class="partial-chip">½ نصفه انجام شده</span>` : ''}
+                  ${t.carriedFromKey ? `<span class="carried-chip">↪ از ${getRelativePastDayLabel(t.carriedFromKey, currentDay)}</span>` : ''}
                   ${splitBadge}
                   ${t.recurLabel ? `<span class="recur-chip">↻ ${escapeHtml(t.recurLabel)}</span>` : ''}
                 </div>
@@ -3980,32 +5020,32 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
     function toggleExecuteTask(id) {
       pushUndoSnapshot();
       const t = getDayTasks(toKey(currentDay)).find(x => x.id === id);
-      if (t) t.done = !t.done;
+      if (t) {
+        t.done = !t.done;
+        if (t.done) t.partial = false;
+      }
       saveData();
       renderExecute();
+    }
+
+    function togglePartialTask(id, event) {
+      if (event) event.stopPropagation();
+      pushUndoSnapshot();
+      const t = getDayTasks(toKey(currentDay)).find(x => x.id === id);
+      if (t) {
+        t.partial = !t.partial;
+        if (t.partial) t.done = false;
+      }
+      saveData();
+      renderExecute();
+      showToast(t && t.partial ? 'به عنوان «نصفه انجام شده» ثبت شد — فردا یادآوری می‌شود' : 'حالت نصفه برداشته شد');
     }
 
     function renderExecute() {
       const k = toKey(currentDay);
       document.getElementById('execDateLabel').innerHTML = `${formatJalaliFull(currentDay)} <span class="ltr-num" style="font-size:0.78rem; color:var(--muted);">(${formatGregShort(currentDay)})</span>`;
+      updateOverdueButtonsUI();
       const tasks = getDayTasks(k);
-      const ev = evaluateDayScore(k);
-      const v = getRealisticVerdict(ev, false);
-
-      document.getElementById('execScoreBanner').innerHTML = `
-        <div class="verdict-card">
-          <div>
-            <div style="font-family:var(--font-display); font-weight:700; font-size:0.96rem; margin-bottom:3px;">${v.title}</div>
-            <div style="font-size:0.8rem; color:var(--ink-soft);">${v.text}</div>
-          </div>
-          <div class="grade-badge ${v.cls}">${v.grade}</div>
-        </div>
-        <div class="kpi-compact-row">
-          <div class="kpi-mini"><span>Net XP</span><strong>${ev.netXP} XP</strong><small>Goal: ${ev.targetXP} XP</small></div>
-          <div class="kpi-mini"><span>P1 Penalty</span><strong style="color:${ev.penalty ? '#EE95A3' : '#9CD4AC'};">${ev.penalty ? '-' + ev.penalty + ' XP' : '0 XP'}</strong><small>${ev.p1Missed} missed</small></div>
-          <div class="kpi-mini"><span>Bonus</span><strong style="color:#DDF0C6;">+${ev.bonus} XP</strong><small>${ev.doneCount}/${ev.totalTasks} done</small></div>
-        </div>
-      `;
 
       const listEl = document.getElementById('execTasksList');
       if (!tasks.length) {
@@ -4024,16 +5064,20 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
           ? (t.splitMeta.part === 1 ? `ادامه در فردا (${t.splitMeta.percent}% امروز)` : `ادامه از دیروز (${t.splitMeta.percent}% امروز)`)
           : '';
         return `
-          <div class="exec-card p-${t.priority} ${t.done ? 'done' : ''}" onclick="toggleExecuteTask('${t.id}')">
+          <div class="exec-card p-${t.priority} ${t.done ? 'done' : ''} ${t.partial && !t.done ? 'partial' : ''}" onclick="toggleExecuteTask('${t.id}')">
             <div style="display:flex; align-items:center; gap:13px; flex:1;">
-              <div class="exec-check-visual">${t.done ? '✓' : ''}</div>
+              <div class="exec-check-visual">${t.done ? '✓' : (t.partial ? '½' : '')}</div>
               <div>
-                <div class="exec-title" style="font-size:0.95rem; font-weight:700;">${escapeHtml(t.title)}</div>
+                <div class="exec-title" style="font-size:0.95rem; font-weight:700;">
+                  ${escapeHtml(t.title)}
+                  ${t.partial && !t.done ? `<span class="partial-chip" style="margin-right:6px;">نصفه مانده</span>` : ''}
+                </div>
                 ${t.desc ? `<div style="font-size:0.79rem; color:var(--ink-soft); margin-top:2px;">${escapeHtml(t.desc)}</div>` : ''}
                 ${splitHint ? `<span class="split-chip" style="display:inline-block; margin-top:5px;">${splitHint}</span>` : ''}
               </div>
             </div>
-            <div style="display:flex; align-items:center; gap:9px; flex-wrap:wrap; justify-content:flex-end;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+              <button type="button" class="exec-partial-btn ${t.partial && !t.done ? 'active' : ''}" onclick="togglePartialTask('${t.id}', event)" title="نصفه انجام دادم (فردا یادآوری شود)">½ نصفه</button>
               <span class="ltr-num" style="font-size:0.79rem; font-weight:600; color:var(--ink-soft);">${formatTimeEN(t.startMin)} - ${formatTimeEN(t.endMin)}</span>
               <span class="pts-chip">${t.done ? '+' : ''}${xp} XP</span>
             </div>
@@ -4689,12 +5733,15 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
       });
     }
 
+    let hasPendingCloudPush = false;
     function scheduleAutoCloudPush() {
       if (cloudCfg.provider === 'none') return;
+      hasPendingCloudPush = true;
       clearTimeout(syncPushTimer);
       syncPushTimer = setTimeout(() => {
+        hasPendingCloudPush = false;
         cloudPush(false);
-      }, 2200);
+      }, 1200);
     }
 
     function applyRemoteDataPayload(remote) {
@@ -4749,6 +5796,7 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
 
       const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudCfg.ghGistId.trim())}`, {
         method: 'PATCH',
+        keepalive: true,
         headers,
         body: JSON.stringify({
           files: { 'planner-data.json': { content: fileContent } }
@@ -5025,17 +6073,32 @@ create policy "wish_images_public" on storage.objects for all using (bucket_id =
       document.getElementById('sbBucketInput').value = cloudCfg.sbBucket || 'wish-images';
     }
 
-    // سینک خودکار هنگام بازگشت به تب و هر 45 ثانیه
+    // سینک خودکار هنگام بازگشت به تب، فوکوس پنجره، وصل مجدد اینترنت و ذخیره فوری هنگام ترک صفحه
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && cloudCfg.provider !== 'none') {
+      if (cloudCfg.provider === 'none') return;
+      if (document.visibilityState === 'hidden' && hasPendingCloudPush) {
+        clearTimeout(syncPushTimer);
+        hasPendingCloudPush = false;
+        cloudPush(false);
+      } else if (document.visibilityState === 'visible' && navigator.onLine) {
+        cloudSmartSync(false);
+      }
+    });
+    window.addEventListener('focus', () => {
+      if (cloudCfg.provider !== 'none' && navigator.onLine && !hasPendingCloudPush) {
+        cloudSmartSync(false);
+      }
+    });
+    window.addEventListener('online', () => {
+      if (cloudCfg.provider !== 'none') {
         cloudSmartSync(false);
       }
     });
     setInterval(() => {
-      if (document.visibilityState === 'visible' && cloudCfg.provider !== 'none' && navigator.onLine) {
+      if (document.visibilityState === 'visible' && cloudCfg.provider !== 'none' && navigator.onLine && !hasPendingCloudPush) {
         cloudSmartSync(false);
       }
-    }, 45000);
+    }, 35000);
 
     /* =========================================
        مودال Sync & Backup (Export / Import JSON)
